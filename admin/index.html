@@ -205,6 +205,7 @@
     <button class="btn" id="bookFeeSave">Save</button></span></h2>
   <div class="tablewrap"><table id="bookings"></table></div>
   <p class="muted small">Customers pay the booking fee to Goldook in the app; that unlocks the jeweller's address and phone and emails the jeweller. They agree the work and price with the jeweller directly. Mark paid only if a customer paid another way.</p>
+  <p class="muted small"><b>Requests:</b> when no Goldook jeweller is listed in their city, customers can send a request (nothing paid). You get an email. Find a trusted jeweller, then press <b>Assign jeweller</b>: pick a Goldook jeweller, or type the details of a shop that isn't on Goldook. The customer is told by email and on their phone, and pays the booking fee in the app as usual.</p>
 
   <h2><span class="grow">Services: jewellers <span class="muted small" id="partnerCount"></span></span></h2>
   <div class="tablewrap"><table id="partners"></table></div>
@@ -739,7 +740,7 @@ $("provQ").addEventListener("input", renderProviders);
 
 // ---------- Services (jewellers & bookings) ----------
 let bookRows = [], partnerRows = [];
-const BOOK_LABEL = { awaiting_payment: "Not paid yet", confirmed: "Paid · booked", done: "Done", cancelled: "Cancelled" };
+const BOOK_LABEL = { requested: "Request · find a jeweller", awaiting_payment: "Not paid yet", confirmed: "Paid · booked", done: "Done", cancelled: "Cancelled" };
 const SVC = { polishing: "Polishing", repair: "Repair" };
 async function loadServices() {
   const [b, p, f] = await Promise.all([db.rpc("admin_bookings", { p_limit: 300 }), db.rpc("admin_partners"), db.rpc("service_booking_fee")]);
@@ -750,17 +751,19 @@ async function loadServices() {
 }
 function renderBookings() {
   const paid = bookRows.filter((x) => x.status === "confirmed" || x.status === "done");
-  $("bookCount").textContent = `· ${bookRows.length} · ${inr(paid.reduce((s, x) => s + Number(x.fee || 0), 0))} in fees`;
+  const reqs = bookRows.filter((x) => x.status === "requested").length;
+  $("bookCount").textContent = `· ${bookRows.length} · ${inr(paid.reduce((s, x) => s + Number(x.fee || 0), 0))} in fees${reqs ? ` · ${reqs} waiting for a jeweller` : ""}`;
   $("bookings").innerHTML = `<thead><tr><th>When</th><th>Status</th><th>Service</th><th>Customer</th><th>Jeweller</th><th class="num">Fee</th><th>Action</th></tr></thead><tbody>` +
     (bookRows.length ? bookRows.map((r) => {
       let act = "";
-      if (r.status === "awaiting_payment") act = `<button class="btn" data-book="confirmed" data-id="${r.id}">Mark paid</button> <button class="btn" data-book="cancelled" data-id="${r.id}">Cancel</button>`;
+      if (r.status === "requested") act = `<button class="btn gold" data-assign="${r.id}">Assign jeweller</button> <button class="btn" data-book="cancelled" data-id="${r.id}">Cancel</button>`;
+      else if (r.status === "awaiting_payment") act = `<button class="btn" data-book="confirmed" data-id="${r.id}">Mark paid</button> <button class="btn" data-book="cancelled" data-id="${r.id}">Cancel</button>`;
       else if (r.status === "confirmed") act = `<button class="btn" data-book="cancelled" data-id="${r.id}">Cancel</button><div class="small muted">ref ${esc(r.payment_ref || "—")}</div>`;
       else if (r.payment_ref) act = `<span class="small muted">ref ${esc(r.payment_ref)}</span>`;
       return `<tr><td>${fmtDate(r.created_at)}</td><td><span class="pill">${BOOK_LABEL[r.status] || esc(r.status)}</span></td>
-        <td>${SVC[r.service] || esc(r.service)}<div class="small muted">${esc(r.item || "")}${r.preferred_date ? " · " + esc(r.preferred_date) : ""}</div></td>
+        <td>${SVC[r.service] || esc(r.service)}<div class="small muted">${esc(r.item || "")}${r.preferred_date ? " · " + esc(r.preferred_date) : ""}</div>${r.note ? `<div class="small">${esc(r.note)}</div>` : ""}</td>
         <td>${esc(r.customer_name || "—")}<div class="small muted">${esc(r.contact || "")} ${esc(r.customer_email || "")}</div></td>
-        <td>${esc(r.shop_name)}<div class="small muted">${esc(r.city || "")}</div></td><td class="num">${inr(r.fee)}</td><td>${act}</td></tr>`;
+        <td>${r.shop_name ? esc(r.shop_name) : `<span class="muted">Not found yet</span>`}${r.offline ? ` <span class="pill">not on Goldook</span>` : ""}<div class="small muted">${esc(r.city || "")}</div></td><td class="num">${inr(r.fee)}</td><td>${act}</td></tr>`;
     }).join("") : `<tr><td colspan="7" class="muted">No bookings yet.</td></tr>`) + "</tbody>";
 }
 function renderPartners() {
@@ -790,6 +793,34 @@ document.addEventListener("click", async (e) => {
     const { error } = await db.rpc("admin_booking_mark", { p_id: id, p_status: st, p_ref: ref });
     if (error) return alert(error.message);
     if (st === "confirmed") await svcNotify("booking_confirmed", id);
+    await loadServices();
+  } else if (t.dataset?.assign) {
+    // Give a request a jeweller: one of the approved Goldook jewellers, or a shop found offline.
+    const r = bookRows.find((x) => x.id === t.dataset.assign);
+    if (!r) return;
+    const list = partnerRows.filter((x) => x.status === "approved" && (x.services || []).includes(r.service));
+    const menu = list.map((x, i) => `${i + 1}. ${x.shop_name} (${[x.area, x.city].filter(Boolean).join(", ")})`).join("\n");
+    const pick = prompt(`${SVC[r.service] || r.service} for ${r.customer_name || "the customer"} in ${r.request_city || "?"}.\n\n` +
+      (list.length ? `Goldook jewellers for this service:\n${menu}\n\nType a number to pick one, or leave it empty to enter a shop that isn't on Goldook.` : "No Goldook jewellers offer this yet. Press OK to enter the shop you found."), "");
+    if (pick === null) return;
+    let args = { p_id: r.id };
+    if (pick.trim()) {
+      const x = list[Number(pick) - 1];
+      if (!x) return alert("No jeweller with that number.");
+      args.p_partner = x.user_id;
+    } else {
+      const shop = prompt("Shop name:", ""); if (!shop) return;
+      const phone = prompt("Shop phone number:", ""); if (!phone) return;
+      const address = prompt("Shop address:", ""); if (!address) return;
+      const city = prompt("City:", r.request_city || ""); if (city === null) return;
+      Object.assign(args, { p_shop: shop, p_phone: phone, p_address: address, p_city: city });
+    }
+    const { data: status, error } = await db.rpc("admin_booking_assign", args);
+    if (error) return alert(error.message);
+    await svcNotify("booking_assigned", r.id);
+    alert(status === "confirmed" ? "Assigned. Booking is free, so it's confirmed: the customer has the shop's phone and address." :
+      "Assigned. The customer has been told (email and phone) and can now pay the booking fee in the app to get the shop's phone and address." +
+      (args.p_partner ? "" : "\n\nThis shop isn't on Goldook: once the customer pays, you'll get an email with their details to pass on to the shop."));
     await loadServices();
   } else if (t.dataset?.partner) {
     const st = t.dataset.partner, id = t.dataset.id;
