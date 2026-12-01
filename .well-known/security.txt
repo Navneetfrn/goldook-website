@@ -1,5 +1,5 @@
 Contact: mailto:support@goldook.com
-Expires: 2027-12-01T07:37:11Z
+Expires: 2027-12-01T07:49:51Z
 Preferred-Languages: en, hi
 Canonical: https://goldook.com/.well-known/security.txt
 Policy: https://goldook.com/security/
