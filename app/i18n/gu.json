@@ -1510,5 +1510,11 @@
  "bc.notLender": "દરો {d} એ તપાસ્યા. માત્ર માહિતી માટે: Goldook ધિરાણકર્તા નથી અને આ બેંકો સાથે જોડાયેલ નથી. દરેક બેંક પોતાનો દર નક્કી કરે છે.",
  "ch.updatedAt": "અપડેટ {t}",
  "ch.hourly": "દર કલાકે અપડેટ",
- "ch.offline": "ઑફલાઇન"
+ "ch.offline": "ઑફલાઇન",
+ "lock.orUse": "તમે {b} વડે પણ ખોલી શકો છો",
+ "bio.finger": "આંગળીની છાપ",
+ "bio.face": "ચહેરો",
+ "bio.both": "આંગળીની છાપ કે ચહેરો",
+ "bio.faceId": "Face ID",
+ "bio.touchId": "Touch ID"
 }

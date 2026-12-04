@@ -1510,5 +1510,11 @@
  "bc.notLender": "दर {d} तपासले. फकत माहितीखातीर: Goldook रीण दिवपी न्हय आनी ह्या बँकांकडेन जोडिल्लें ना. दरेक बँक आपलो दर थारायता.",
  "ch.updatedAt": "अपडेट {t}",
  "ch.hourly": "दर वरा अपडेट",
- "ch.offline": "ऑफलायन"
+ "ch.offline": "ऑफलायन",
+ "lock.orUse": "तुमी {b} वापरूनूय उगडूंक शकतात",
+ "bio.finger": "बोटाचो ठसो",
+ "bio.face": "तोंड",
+ "bio.both": "बोटाचो ठसो वा तोंड",
+ "bio.faceId": "Face ID",
+ "bio.touchId": "Touch ID"
 }

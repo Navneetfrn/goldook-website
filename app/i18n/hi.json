@@ -1510,5 +1510,11 @@
  "bc.notLender": "दरें {d} को जाँची गईं। केवल जानकारी के लिए: Goldook ऋणदाता नहीं है और इन बैंकों से जुड़ा नहीं है। हर बैंक अपनी दर खुद तय करता है।",
  "ch.updatedAt": "अपडेट {t}",
  "ch.hourly": "हर घंटे अपडेट",
- "ch.offline": "ऑफ़लाइन"
+ "ch.offline": "ऑफ़लाइन",
+ "lock.orUse": "आप {b} से भी खोल सकते हैं",
+ "bio.finger": "फ़िंगरप्रिंट",
+ "bio.face": "चेहरा",
+ "bio.both": "फ़िंगरप्रिंट या चेहरा",
+ "bio.faceId": "Face ID",
+ "bio.touchId": "Touch ID"
 }

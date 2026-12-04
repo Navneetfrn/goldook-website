@@ -1510,5 +1510,11 @@
  "bc.notLender": "दर {d} केँ जाँचल गेल। केवल जानकारी लेल: Goldook ऋणदाता नहि अछि आ एहि बैंक सभसँ जुड़ल नहि अछि। सभ बैंक अपन दर स्वयं तय करैत अछि।",
  "ch.updatedAt": "अपडेट {t}",
  "ch.hourly": "प्रति घंटा अपडेट",
- "ch.offline": "ऑफलाइन"
+ "ch.offline": "ऑफलाइन",
+ "lock.orUse": "अहाँ {b} सँ सेहो खोलि सकैत छी",
+ "bio.finger": "अँगुरीक छाप",
+ "bio.face": "मुँह",
+ "bio.both": "अँगुरीक छाप वा मुँह",
+ "bio.faceId": "Face ID",
+ "bio.touchId": "Touch ID"
 }
