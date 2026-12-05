@@ -301,6 +301,11 @@ a.card:hover { transform: translateY(-3px); border-color: #dccb98; box-shadow: 0
 @media (max-width: 720px) { .related { grid-template-columns: 1fr; } .data { font-size: 14.5px; } }
 .pro-grid { align-items: start; } .pro-grid .card.pro h2 { font-size: 26px; }
 
-/* Small trust badges at the end of the social icons row (Secure SSL now; more can follow) */
-.social-row a.ssl-badge { width: auto; height: auto; border: none; border-radius: 0; background: none; margin-left: 6px; }
-.social-row a.ssl-badge:hover { background: none; transform: translateY(-2px); }
+/* Trust badge (Secure SSL) in the left corner of the social icons row; on phones it sits on its own line, on the left. */
+.social-row { position: relative; }
+.social-row a.ssl-badge { position: absolute; left: 0; top: calc(50% + 17px); transform: translateY(-50%); width: auto; height: auto; border: none; border-radius: 0; background: none; margin: 0; }
+.social-row a.ssl-badge:hover, .social-row a.ssl-badge:focus-visible { background: none; transform: translateY(calc(-50% - 2px)); }
+@media (max-width: 760px) {
+  .social-row a.ssl-badge { position: static; transform: none; flex-basis: 100%; display: flex; justify-content: flex-start; order: 99; }
+  .social-row a.ssl-badge:hover, .social-row a.ssl-badge:focus-visible { transform: none; }
+}
