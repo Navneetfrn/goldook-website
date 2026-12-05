@@ -301,6 +301,6 @@ a.card:hover { transform: translateY(-3px); border-color: #dccb98; box-shadow: 0
 @media (max-width: 720px) { .related { grid-template-columns: 1fr; } .data { font-size: 14.5px; } }
 .pro-grid { align-items: start; } .pro-grid .card.pro h2 { font-size: 26px; }
 
-/* Secure SSL encryption badge in the footer */
-.ssl-badge { display: block; width: max-content; margin: 22px auto 4px; }
-.ssl-badge img { display: block; width: 180px; height: auto; }
+/* Small trust badges in the footer (Secure SSL now; more can sit beside it) */
+.trust-badges { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 14px; margin: 18px 0 4px; }
+.trust-badges img { display: block; height: 41px; width: auto; }
