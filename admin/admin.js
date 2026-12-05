@@ -1,3 +1,18 @@
+// Light or dark theme, remembered on this computer.
+{
+  const apply = (t) => {
+    document.documentElement.dataset.theme = t;
+    const b = document.getElementById("themeBtn");
+    if (b) { b.textContent = t === "light" ? "🌙 Dark" : "☀️ Light"; b.setAttribute("aria-label", t === "light" ? "Switch to dark theme" : "Switch to light theme"); }
+  };
+  let saved = "dark"; try { saved = localStorage.getItem("goldook.adminTheme") || "dark"; } catch { /* storage blocked */ }
+  apply(saved);
+  document.getElementById("themeBtn")?.addEventListener("click", () => {
+    const next = document.documentElement.dataset.theme === "light" ? "dark" : "light";
+    apply(next); try { localStorage.setItem("goldook.adminTheme", next); } catch { /* storage blocked */ }
+  });
+}
+
 // Refuse to run inside a frame (clickjacking): hide the page and break out.
 if (window.top !== window.self) { document.documentElement.style.display = "none"; try { window.top.location = window.location.href; } catch (e) {} }
 
@@ -252,9 +267,9 @@ function chart(el, rows, series, kind) {
   const x = (i) => L + (n === 1 ? pw / 2 : (i * pw) / (n - 1));
   const y = (v) => T + ph - (v / max) * ph;
   let g = "";
-  for (let k = 0; k <= 4; k++) { const v = (max * k) / 4, yy = y(v); g += `<line x1="${L}" x2="${W - R}" y1="${yy}" y2="${yy}" stroke="#2c2c2c" stroke-width="1"/><text x="${L - 6}" y="${yy + 4}" text-anchor="end" font-size="10" fill="#8a857c">${num(v)}</text>`; }
+  for (let k = 0; k <= 4; k++) { const v = (max * k) / 4, yy = y(v); g += `<line x1="${L}" x2="${W - R}" y1="${yy}" y2="${yy}" style="stroke:var(--surface3)" stroke-width="1"/><text x="${L - 6}" y="${yy + 4}" text-anchor="end" font-size="10" style="fill:var(--muted)">${num(v)}</text>`; }
   const every = Math.ceil(n / Math.max(2, Math.floor(pw / 70)));
-  rows.forEach((r, i) => { if (i % every === 0 || i === n - 1) g += `<text x="${x(i)}" y="${H - 6}" text-anchor="middle" font-size="10" fill="#8a857c">${fmtDay(r.day)}</text>`; });
+  rows.forEach((r, i) => { if (i % every === 0 || i === n - 1) g += `<text x="${x(i)}" y="${H - 6}" text-anchor="middle" font-size="10" style="fill:var(--muted)">${fmtDay(r.day)}</text>`; });
   let marks = "";
   if (kind === "bar") {
     const bw = Math.max(2, Math.min(18, pw / n - 2));
@@ -264,11 +279,11 @@ function chart(el, rows, series, kind) {
     series.forEach((s) => {
       const pts = rows.map((r, i) => `${x(i)},${y(r[s.key])}`).join(" ");
       marks += `<polyline points="${pts}" fill="none" stroke="${s.color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
-      const last = rows[n - 1]; marks += `<circle cx="${x(n - 1)}" cy="${y(last[s.key])}" r="4" fill="${s.color}" stroke="#161616" stroke-width="2"/>`;
-      if (series.length > 1) marks += `<text x="${x(n - 1) + 8}" y="${y(last[s.key]) + 4}" font-size="11" fill="#c9c4bb">${esc(s.label)}</text>`;
+      const last = rows[n - 1]; marks += `<circle cx="${x(n - 1)}" cy="${y(last[s.key])}" r="4" fill="${s.color}" style="stroke:var(--surface)" stroke-width="2"/>`;
+      if (series.length > 1) marks += `<text x="${x(n - 1) + 8}" y="${y(last[s.key]) + 4}" font-size="11" style="fill:var(--text)">${esc(s.label)}</text>`;
     });
   }
-  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(series.map((s) => s.label).join(", "))} by day">${g}${marks}<line class="cross" x1="0" x2="0" y1="${T}" y2="${T + ph}" stroke="#9a958c" stroke-width="1" visibility="hidden"/><rect x="${L}" y="${T}" width="${pw}" height="${ph}" fill="transparent"/></svg><div class="tip"></div>`;
+  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(series.map((s) => s.label).join(", "))} by day">${g}${marks}<line class="cross" x1="0" x2="0" y1="${T}" y2="${T + ph}" style="stroke:var(--muted)" stroke-width="1" visibility="hidden"/><rect x="${L}" y="${T}" width="${pw}" height="${ph}" fill="transparent"/></svg><div class="tip"></div>`;
   const svg = el.querySelector("svg"), tip = el.querySelector(".tip"), cross = el.querySelector(".cross");
   const move = (e) => {
     const b = svg.getBoundingClientRect(); const px = ((e.clientX - b.left) / b.width) * W;

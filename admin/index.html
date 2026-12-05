@@ -19,6 +19,18 @@
     --good: #0ca30c; --bad: #e66767;
     color-scheme: dark;
   }
+  /* Light theme (header button; remembered on this computer). */
+  :root[data-theme="light"] {
+    --bg: #f7f4ee; --surface: #ffffff; --surface2: #f1ece2; --surface3: #ddd5c5;
+    --text: #1c1912; --muted: #5f584c; --faint: #8f877a;
+    --gold: #8a6412; --goldDark: #b8862a;
+    --series-1: #b06f00; --series-2: #1f6fc9;
+    --good: #0a7a0a; --bad: #c0392b;
+    color-scheme: light;
+  }
+  :root[data-theme="light"] .act.active { color: #1d7a4e; } :root[data-theme="light"] .act.slowing { color: #8a6412; }
+  :root[data-theme="light"] .act.inactive { color: #b3332a; } :root[data-theme="light"] .act.start { color: #a65a12; }
+  :root[data-theme="light"] .btn.gold { color: #fff; }
   * { box-sizing: border-box; }
   [hidden] { display: none !important; }
   body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.45 "DM Sans", system-ui, sans-serif; }
@@ -89,6 +101,7 @@
 <header>
   <h1>Goldook Admin</h1>
   <span id="who" class="muted small"></span>
+  <button id="themeBtn" class="btn" type="button" aria-label="Switch to light theme">☀️ Light</button>
   <button id="notifyBtn" class="btn" hidden>🔔 Turn on alerts</button>
   <button id="outBtn" class="btn" hidden>Sign out</button>
 </header>
