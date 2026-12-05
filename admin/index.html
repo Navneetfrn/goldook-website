@@ -54,6 +54,21 @@
   .svcbox b { font: 700 18px/1.2 "Playfair Display", serif; color: var(--gold); }
   .svcbox .cnt { color: var(--muted); font-size: 13px; line-height: 1.35; }
   .svcbox .cnt .wait { display: block; color: var(--bad); font-weight: 700; }
+  /* Each service box is filled with one of Google's logo colours, 20% lighter (white text; yellow takes dark text). */
+  .svcbox[data-panel="legal"] { --c: #488fed; --on: #ffffff; } .svcbox[data-panel="lawyers"] { --c: #e15951; --on: #ffffff; }
+  .svcbox[data-panel="bookings"] { --c: #fcc936; --on: #202124; } .svcbox[data-panel="jewellers"] { --c: #469960; --on: #ffffff; }
+  .svcbox { background: var(--c); border: 2px solid var(--c); color: var(--on); }
+  .svcbox b, .svcbox .cnt { color: var(--on); }
+  .svcbox .cnt { opacity: 0.95; }
+  .svcbox .cnt .wait { display: table; margin-top: 6px; padding: 3px 9px; border-radius: 8px; background: var(--on); color: var(--c); font-weight: 700; }
+  .svcbox[data-panel="bookings"] .cnt .wait { color: #202124; background: #ffffff; }
+  .svcbox .ic { width: 52px; height: 52px; border-radius: 14px; display: flex; align-items: center; justify-content: center; background: rgba(255, 255, 255, 0.28); }
+  .svcbox:hover { filter: brightness(1.06); border-color: var(--c); }
+  .svcbox[aria-expanded="true"] { background: var(--c); border: 2px solid var(--c); box-shadow: 0 0 0 3px var(--bg), 0 0 0 6px var(--c); }
+  .svcpanel[data-c="legal"] { border-top: 5px solid #488fed; } .svcpanel[data-c="lawyers"] { border-top: 5px solid #e15951; }
+  .svcpanel[data-c="bookings"] { border-top: 5px solid #fcc936; } .svcpanel[data-c="jewellers"] { border-top: 5px solid #469960; }
+  :root[data-theme="light"] .svcpanel[data-c="legal"] { border-top-color: #488fed; } :root[data-theme="light"] .svcpanel[data-c="lawyers"] { border-top-color: #e15951; }
+  :root[data-theme="light"] .svcpanel[data-c="bookings"] { border-top-color: #fcc936; } :root[data-theme="light"] .svcpanel[data-c="jewellers"] { border-top-color: #469960; }
   .svcpanel { border: 1px solid var(--surface3); border-radius: 14px; padding: 4px 14px 10px; margin: 0 0 18px; }
   @media (max-width: 760px) { .svcgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin: 6px 0 18px; }
@@ -104,6 +119,17 @@
   .form { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; align-items: end; }
   .form label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--muted); }
   .form input { background: var(--surface2); border: 1px solid var(--surface3); border-radius: 9px; padding: 8px 10px; }
+  /* Number blocks (summary tiles and success metrics) take the same four colours in turn. */
+  .tiles .tile:nth-child(4n+1), .kpis .kpi:nth-child(4n+1) { --c: #488fed; --on: #ffffff; }
+  .tiles .tile:nth-child(4n+2), .kpis .kpi:nth-child(4n+2) { --c: #e15951; --on: #ffffff; }
+  .tiles .tile:nth-child(4n+3), .kpis .kpi:nth-child(4n+3) { --c: #fcc936; --on: #202124; }
+  .tiles .tile:nth-child(4n+4), .kpis .kpi:nth-child(4n+4) { --c: #469960; --on: #ffffff; }
+  .tiles .tile, .kpis .kpi { background: var(--c); border-color: var(--c); color: var(--on); }
+  .tiles .tile .l, .tiles .tile .s, .tiles .tile .muted, .kpis .kpi .cat, .kpis .kpi .d, .kpis .kpi .v.na { color: var(--on); opacity: 0.9; font-weight: 600; }
+  .kpis .kpi b { color: var(--on); }
+  .spark { display: inline-block; vertical-align: middle; width: 64px; height: 22px; margin-left: 8px; overflow: visible; }
+  .trend { display: inline-block; vertical-align: middle; margin-left: 6px; padding: 2px 8px; border-radius: 8px; font-size: 12px; font-weight: 700; background: #ffffff; color: #5f6368; }
+  .trend.up { color: #188038; } .trend.down { color: #d93025; }
   @media (max-width: 600px) { .tile .v { font-size: 20px; } header h1 { font-size: 17px; } .controls input[type=search] { min-width: 0; width: 100%; } }
 </style>
 </head>
@@ -220,7 +246,7 @@
     <button type="button" class="svcbox" data-panel="jewellers" aria-expanded="false"><span class="ic">💍</span><b>Jewellers</b><span class="cnt" data-from="partnerCount"></span></button>
   </div>
 
-  <div class="svcpanel" id="panel-legal" hidden>
+  <div class="svcpanel svcbox-c" data-c="legal" id="panel-legal" hidden>
   <h2><span class="grow">Goldook Legal: gift deeds &amp; Wills <span class="muted small" id="legalCount"></span></span>
     <span class="small muted">Platform fee <input id="feePct" type="number" min="0" max="90" step="1" style="width:64px;background:var(--surface2);border:1px solid var(--surface3);border-radius:8px;padding:4px 6px"> %
     <button class="btn" id="feeSave">Save</button></span></h2>
@@ -229,14 +255,14 @@
 
   </div>
 
-  <div class="svcpanel" id="panel-lawyers" hidden>
+  <div class="svcpanel svcbox-c" data-c="lawyers" id="panel-lawyers" hidden>
   <h2><span class="grow">Goldook Legal: lawyers <span class="muted small" id="lawyerCount"></span></span></h2>
   <div class="tablewrap"><table id="lawyers"></table></div>
   <p class="muted small">Check each advocate's enrolment with their State Bar Council before approving. Approved lawyers see only the jobs you assign to them.</p>
 
   </div>
 
-  <div class="svcpanel" id="panel-bookings" hidden>
+  <div class="svcpanel svcbox-c" data-c="bookings" id="panel-bookings" hidden>
   <h2><span class="grow">Services: polishing &amp; repair bookings <span class="muted small" id="bookCount"></span></span>
     <span class="small muted">Booking fee ₹<input id="bookFee" type="number" min="0" max="5000" step="1" style="width:72px;background:var(--surface2);border:1px solid var(--surface3);border-radius:8px;padding:4px 6px">
     <button class="btn" id="bookFeeSave">Save</button></span></h2>
@@ -246,7 +272,7 @@
 
   </div>
 
-  <div class="svcpanel" id="panel-jewellers" hidden>
+  <div class="svcpanel svcbox-c" data-c="jewellers" id="panel-jewellers" hidden>
   <h2><span class="grow">Services: jewellers <span class="muted small" id="partnerCount"></span></span></h2>
   <div class="tablewrap"><table id="partners"></table></div>
   <p class="muted small">Visit or call each shop and check its BIS registration / GSTIN before approving. Only approved shops are listed to customers.</p>
@@ -265,6 +291,6 @@
 <div id="toast" class="toast" hidden></div>
 
 <script src="supabase.js"></script>
-<script src="admin.js?v=8b00011e04"></script>
+<script src="admin.js?v=a93f112a09"></script>
 </body>
 </html>

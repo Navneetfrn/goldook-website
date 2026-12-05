@@ -136,7 +136,7 @@ async function loadAll(quiet) {
 }
 async function loadDaily() {
   const { data, error } = await db.rpc("admin_daily", { p_days: days });
-  if (!error) { daily = data; renderCharts(); }
+  if (!error) { daily = data; renderCharts(); if (overview && kpis) { renderTiles(); renderKpis(); } }
 }
 
 // ---------- Alerts: new applications and new sign-ups ----------
@@ -158,18 +158,57 @@ function notify(text) {
 }
 document.addEventListener("visibilitychange", () => { if (!document.hidden) document.title = "Goldook Admin"; });
 
+// ---------- Trend lines in the blocks ----------
+// change(values, kind): "total" compares the end of the period with its start; "daily" compares
+// the last 7 days' average with the 7 days before (or the two halves of a short period).
+function change(vals, kind = "daily") {
+  const v = vals.map(Number).filter((x) => Number.isFinite(x));
+  if (v.length < 2) return null;
+  let a, b;
+  if (kind === "total") { a = v[v.length - 1]; b = v[0]; }
+  else { const k = Math.min(7, Math.floor(v.length / 2)); const avg = (arr) => arr.reduce((x, y) => x + y, 0) / arr.length; a = avg(v.slice(-k)); b = avg(v.slice(-2 * k, -k)); }
+  if (!(b > 0)) return a > 0 ? { dir: "up", pct: null } : { dir: "flat", pct: 0 };
+  const ch = (a - b) / b;
+  return { dir: ch > 0.005 ? "up" : ch < -0.005 ? "down" : "flat", pct: ch };
+}
+// A small line in a white chip: green when the number is going up, red when going down.
+function spark(vals, kind = "daily") {
+  const v = vals.map(Number).filter((x) => Number.isFinite(x));
+  const c = change(v, kind);
+  if (!c || v.length < 2) return "";
+  const min = Math.min(...v), max = Math.max(...v), span = max - min || 1;
+  const line = v.map((x, i) => `${((i / (v.length - 1)) * 56 + 2).toFixed(1)},${(18 - ((x - min) / span) * 14).toFixed(1)}`).join(" ");
+  const col = c.dir === "up" ? "#0d652d" : c.dir === "down" ? "#a50e0e" : "#3c4043";
+  // A thin light edge under the line keeps a red line visible on the red blocks (and green on green).
+  return `<svg class="spark" viewBox="0 0 60 20" aria-hidden="true"><polyline points="${line}" style="fill:none;stroke:rgba(255,255,255,.75);stroke-width:3.6;stroke-linejoin:round;stroke-linecap:round"/><polyline points="${line}" style="fill:none;stroke:${col};stroke-width:2;stroke-linejoin:round;stroke-linecap:round"/></svg>`;
+}
+// The ▲/▼ pill: green up, red down.
+function trend(vals, kind = "daily", label = "") {
+  const c = change(vals, kind);
+  if (!c) return "";
+  if (c.pct == null) return `<span class="trend up">▲ new</span>`;
+  const p = Math.abs(c.pct * 100), txt = c.dir === "flat" ? "— no change" : `${c.dir === "up" ? "▲" : "▼"} ${p >= 10 ? Math.round(p) : p.toFixed(1)}%`;
+  return `<span class="trend ${c.dir}" title="${esc(label)}">${txt}</span>`;
+}
+const periodWord = () => (days <= 7 ? "this week" : days <= 30 ? "last 30 days" : days <= 90 ? "last 90 days" : "this year");
+
 // ---------- Tiles ----------
 function renderTiles() {
   const o = overview;
+  const d = daily || [], col = (k) => d.map((r) => Number(r[k] || 0));
+  // Running totals for the period, counted back from today's total.
+  const backFrom = (total, perDay) => { let left = Number(total || 0) - perDay.reduce((a, b) => a + b, 0); return perDay.map((x) => (left += x)); };
+  const leadDays = d.map((r) => (leads || []).filter((l) => new Date(l.created_at).toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" }) === r.day).length);
+  const roll7 = col("active_users").map((_, i, a) => a.slice(Math.max(0, i - 6), i + 1).reduce((x, y) => x + y, 0));
   const t = [
-    ["Total users", num(o.total_users), `${num(o.new_today)} new today`],
-    ["Active today", num(o.active_today), "opened the app today"],
-    ["Repeat today", num(o.repeat_today), "active today and on an earlier day"],
-    ["Active, last 7 days", num(o.active_7d), "different people"],
-    ["Items held", num(o.total_items), "across all users"],
-    ["Loan applications", num(o.total_leads), "all time"],
+    ["Total users", num(o.total_users), `${num(o.new_today)} new today`, col("total_users"), "total"],
+    ["Active today", num(o.active_today), "opened the app today", col("active_users"), "daily"],
+    ["Repeat today", num(o.repeat_today), "active today and on an earlier day", col("repeat_users"), "daily"],
+    ["Active, last 7 days", num(o.active_7d), "different people", roll7, "daily"],
+    ["Items held", num(o.total_items), "across all users", backFrom(o.total_items, col("items_added")), "total"],
+    ["Loan applications", num(o.total_leads), "all time", backFrom(o.total_leads, leadDays), "total"],
   ];
-  $("tiles").innerHTML = t.map(([l, v, s]) => `<div class="tile"><div class="l">${l}</div><div class="v">${v}</div><div class="s">${s}</div></div>`).join("");
+  $("tiles").innerHTML = t.map(([l, v, s, series, kind]) => `<div class="tile"><div class="l">${l}</div><div class="v">${v} ${spark(series, kind)}${trend(series, kind, periodWord())}</div><div class="s">${s} · ${periodWord()}</div></div>`).join("");
   // How many people in each holding range.
   const counts = TIERS.map((_, i) => Number(o.tiers?.[i] || 0));
   $("tiles").innerHTML += `<div class="tile" style="grid-column:1/-1"><div class="l">People by holding range</div><div style="display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:6px">${TIERS.map((t, i) => `<span class="small"><b style="font-size:16px">${num(counts.at(i))}</b> <span class="muted">${t}</span></span>`).reverse().join("")}</div></div>`;
@@ -223,7 +262,16 @@ function renderKpis() {
     ["Satisfaction", "Net Promoter Score (NPS)", npsScore != null ? (npsScore > 0 ? "+" : "") + npsScore : null, k.nps_n ? `${k.nps_n} answers (90 days): ${k.nps_promoters} promoters, ${k.nps_detractors} detractors` : "Asked in the app after 7 days and 3 visits"],
     ["Growth", "Referral / viral coefficient", viral, k.users_30_ago > 0 ? `${k.referred_30} joined from invite links (30 days) ÷ ${k.users_30_ago} earlier users` : `${k.referred_30} joined from invite links so far`],
   ];
-  $("kpis").innerHTML = list.map(([c, n, v, d]) => `<div class="kpi"><div class="cat">${c}</div><div class="name">${n}</div><div class="v ${v == null ? "na" : ""}">${v ?? "—"}</div><div class="d">${esc(d)}</div></div>`).join("")
+  // History for the blocks that have it: daily users, and the monthly money numbers (oldest first).
+  const months = [...(monthly || [])].reverse().map(money);
+  const mser = (f) => months.map((m) => m[f]).filter((x) => x != null && Number.isFinite(Number(x)));
+  const HIST = {
+    "Daily Active Users (DAU)": [(daily || []).map((r) => r.active_users), "daily", false],
+    "Customer Acquisition Cost (CAC)": [mser("cac"), "total", true], "Cost per Install (CPI)": [mser("cpi"), "total", true],
+    "ARPU": [mser("arpu"), "total", false], "MRR": [mser("mrr"), "total", false], "Customer Lifetime Value (LTV)": [mser("ltv"), "total", false],
+    "LTV / CAC": [mser("ltvCac"), "total", false], "CAC payback period": [mser("payback"), "total", true],
+  };
+  $("kpis").innerHTML = list.map(([c, n, v, d]) => { const h = HIST[n]; return `<div class="kpi"><div class="cat">${c}</div><div class="name">${n}</div><div class="v ${v == null ? "na" : ""}">${v ?? "—"} ${h && v != null ? spark(h[0], h[1]) + trend(h[0], h[1]) : ""}</div><div class="d">${esc(d)}</div></div>`; }).join("")
     + (k.top_referrers?.length ? `<div class="kpi"><div class="cat">Growth</div><div class="name">Top inviters</div><div class="d" style="margin-top:6px">${k.top_referrers.map((t) => `${esc(t.name || "—")}: <b>${t.n}</b>`).join("<br>")}</div></div>` : "");
 }
 function renderMonthly() {
