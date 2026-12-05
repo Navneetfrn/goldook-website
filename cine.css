@@ -85,3 +85,7 @@
 @media (prefers-reduced-motion:reduce){.cine .hero-copy{opacity:1;transform:none;transition:none}.rays i,.cine .gold-text,.scroll-dot i,.loader span{animation:none}.cine .reveal{transform:none}}
 .cine .hero-copy::before{content:"";position:absolute;left:50%;top:46%;width:min(1100px,110vw);height:78%;transform:translate(-50%,-50%);z-index:-1;pointer-events:none;background:radial-gradient(closest-side,rgba(7,6,10,.62),rgba(7,6,10,.32) 60%,transparent)}
 .cine .hero-copy{position:relative;z-index:1}
+/* Hindi: a tall condensed Devanagari face for the headline */
+.cine.lang-hi .hero h1{font-family:Teko,"Noto Sans Devanagari",sans-serif;font-weight:500;line-height:1.02;letter-spacing:0;font-size:clamp(52px,7.6vw,132px)}
+.cine.lang-hi .hero h1 .gold-text{padding-top:.08em}
+@media (max-width:640px){.cine.lang-hi .hero h1{font-size:clamp(42px,12vw,80px)}}
