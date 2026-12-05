@@ -46,6 +46,16 @@
   .muted { color: var(--muted); }
   .small { font-size: 12px; }
   .center { min-height: 70vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; text-align: center; padding: 16px; }
+  .svcgrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 6px 0 14px; }
+  .svcbox { aspect-ratio: 1 / 1; display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 6px; text-align: left; padding: 16px; border-radius: 16px; background: var(--surface); border: 1px solid var(--surface3); cursor: pointer; color: var(--text); }
+  .svcbox:hover { border-color: var(--gold); }
+  .svcbox[aria-expanded="true"] { border: 2px solid var(--gold); background: var(--surface2); }
+  .svcbox .ic { font-size: 30px; line-height: 1; }
+  .svcbox b { font: 700 18px/1.2 "Playfair Display", serif; color: var(--gold); }
+  .svcbox .cnt { color: var(--muted); font-size: 13px; line-height: 1.35; }
+  .svcbox .cnt .wait { display: block; color: var(--bad); font-weight: 700; }
+  .svcpanel { border: 1px solid var(--surface3); border-radius: 14px; padding: 4px 14px 10px; margin: 0 0 18px; }
+  @media (max-width: 760px) { .svcgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin: 6px 0 18px; }
   .tile { background: var(--surface); border: 1px solid var(--surface3); border-radius: 12px; padding: 12px 14px; }
   .tile .v { font-size: 24px; font-weight: 700; margin-top: 2px; }
@@ -202,16 +212,31 @@
   <div class="tablewrap"><table id="providers"></table></div>
   <p class="muted small">Every lawyer and partner jeweller in one list. Open = waiting on them (deeds to upload, paid bookings to do). Money is what customers paid Goldook through the app. Approve, reject or suspend in the sections below. Providers work from goldook.com/partners (or from the app).</p>
 
+  <h2><span class="grow">Services</span><span class="muted small">Tap a box to open its list</span></h2>
+  <div class="svcgrid" id="svcgrid">
+    <button type="button" class="svcbox" data-panel="legal" aria-expanded="false"><span class="ic">⚖️</span><b>Gift deeds &amp; Wills</b><span class="cnt" data-from="legalCount"></span></button>
+    <button type="button" class="svcbox" data-panel="lawyers" aria-expanded="false"><span class="ic">👩‍⚖️</span><b>Lawyers</b><span class="cnt" data-from="lawyerCount"></span></button>
+    <button type="button" class="svcbox" data-panel="bookings" aria-expanded="false"><span class="ic">✨</span><b>Polishing &amp; repair bookings</b><span class="cnt" data-from="bookCount"></span></button>
+    <button type="button" class="svcbox" data-panel="jewellers" aria-expanded="false"><span class="ic">💍</span><b>Jewellers</b><span class="cnt" data-from="partnerCount"></span></button>
+  </div>
+
+  <div class="svcpanel" id="panel-legal" hidden>
   <h2><span class="grow">Goldook Legal: gift deeds &amp; Wills <span class="muted small" id="legalCount"></span></span>
     <span class="small muted">Platform fee <input id="feePct" type="number" min="0" max="90" step="1" style="width:64px;background:var(--surface2);border:1px solid var(--surface3);border-radius:8px;padding:4px 6px"> %
     <button class="btn" id="feeSave">Save</button></span></h2>
   <div class="tablewrap"><table id="legal"></table></div>
   <p class="muted small">Flow: requested → assign a lawyer → lawyer uploads the legal copy and fee → customer pays in the app (or mark paid here if they paid another way) → pay the lawyer their payout by UPI and mark it paid out with the reference.</p>
 
+  </div>
+
+  <div class="svcpanel" id="panel-lawyers" hidden>
   <h2><span class="grow">Goldook Legal: lawyers <span class="muted small" id="lawyerCount"></span></span></h2>
   <div class="tablewrap"><table id="lawyers"></table></div>
   <p class="muted small">Check each advocate's enrolment with their State Bar Council before approving. Approved lawyers see only the jobs you assign to them.</p>
 
+  </div>
+
+  <div class="svcpanel" id="panel-bookings" hidden>
   <h2><span class="grow">Services: polishing &amp; repair bookings <span class="muted small" id="bookCount"></span></span>
     <span class="small muted">Booking fee ₹<input id="bookFee" type="number" min="0" max="5000" step="1" style="width:72px;background:var(--surface2);border:1px solid var(--surface3);border-radius:8px;padding:4px 6px">
     <button class="btn" id="bookFeeSave">Save</button></span></h2>
@@ -219,9 +244,14 @@
   <p class="muted small">Customers pay the booking fee to Goldook in the app; that unlocks the jeweller's address and phone and emails the jeweller. They agree the work and price with the jeweller directly. Mark paid only if a customer paid another way.</p>
   <p class="muted small"><b>Requests:</b> when no Goldook jeweller is listed in their city, customers can send a request (nothing paid). You get an email. Find a trusted jeweller, then press <b>Assign jeweller</b>: pick a Goldook jeweller, or type the details of a shop that isn't on Goldook. The customer is told by email and on their phone, and pays the booking fee in the app as usual.</p>
 
+  </div>
+
+  <div class="svcpanel" id="panel-jewellers" hidden>
   <h2><span class="grow">Services: jewellers <span class="muted small" id="partnerCount"></span></span></h2>
   <div class="tablewrap"><table id="partners"></table></div>
   <p class="muted small">Visit or call each shop and check its BIS registration / GSTIN before approving. Only approved shops are listed to customers.</p>
+
+  </div>
 
   <h2><span class="grow">Agents <span class="muted small" id="agentCount"></span></span>
     <span class="small muted">Commission <input id="agentPct" type="number" min="0" max="50" step="0.5" style="width:60px;background:var(--surface2);border:1px solid var(--surface3);border-radius:8px;padding:4px 6px">% of Goldook's income
@@ -235,6 +265,6 @@
 <div id="toast" class="toast" hidden></div>
 
 <script src="supabase.js"></script>
-<script src="admin.js?v=989fab7c35"></script>
+<script src="admin.js?v=8b00011e04"></script>
 </body>
 </html>

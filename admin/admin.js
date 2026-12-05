@@ -699,3 +699,26 @@ document.addEventListener("click", (e) => { if (e.target.closest && e.target.clo
 
 // Stop the finance form from reloading the page on Enter (was an inline onsubmit).
 document.getElementById("finForm")?.addEventListener("submit", (e) => e.preventDefault());
+
+
+// ---------- Services: four boxes, each opens its list ----------
+{
+  const boxes = [...document.querySelectorAll(".svcbox")];
+  const show = (id) => boxes.forEach((b) => {
+    const on = b.dataset.panel === id && b.getAttribute("aria-expanded") !== "true";
+    b.setAttribute("aria-expanded", on ? "true" : "false");
+    document.getElementById("panel-" + b.dataset.panel).hidden = !on;
+    if (on) document.getElementById("panel-" + b.dataset.panel).scrollIntoView({ behavior: "smooth", block: "nearest" });
+  });
+  boxes.forEach((b) => b.addEventListener("click", () => show(b.dataset.panel)));
+  // Each box shows its section's count line ("· 12 · 3 waiting for approval"), waiting part in red.
+  const sync = () => boxes.forEach((b) => {
+    const c = b.querySelector(".cnt"), src = document.getElementById(c.dataset.from);
+    const parts = (src?.textContent || "").replace(/^\s*·\s*/, "").split(" · ").filter(Boolean);
+    const wait = parts.filter((t) => /waiting|^[1-9][0-9]* open/i.test(t)), rest = parts.filter((t) => !wait.includes(t));
+    c.innerHTML = rest.map(esc).join(" · ") + wait.map((t) => `<span class="wait">${esc(t)}</span>`).join("");
+  });
+  const mo = new MutationObserver(sync);
+  boxes.forEach((b) => { const src = document.getElementById(b.querySelector(".cnt").dataset.from); if (src) mo.observe(src, { childList: true, characterData: true, subtree: true }); });
+  sync();
+}
