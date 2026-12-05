@@ -89,3 +89,6 @@
 .cine.lang-hi .hero h1{font-family:Teko,"Noto Sans Devanagari",sans-serif;font-weight:500;line-height:1.02;letter-spacing:0;font-size:clamp(52px,7.6vw,132px)}
 .cine.lang-hi .hero h1 .gold-text{padding-top:.08em}
 @media (max-width:640px){.cine.lang-hi .hero h1{font-size:clamp(42px,12vw,80px)}}
+.has-film>.film[src*="bride"]{object-position:50% 70%}
+.cine .download.has-film .film-shade{background:radial-gradient(ellipse 60% 70% at 50% 45%,rgba(7,6,10,.82),rgba(7,6,10,.45) 80%)}
+.cine .store.web{background:linear-gradient(135deg,#8b6914,#c9a84c 55%,#e6c873);color:#14110c;border-color:transparent}
